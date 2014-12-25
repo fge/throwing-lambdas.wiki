@@ -9,6 +9,34 @@ There is a prime example in the JDK: [`AutoCloseable`](http://docs.oracle.com/ja
 Because some great candidates for lambdas throw that. One example is all the invocation methods of
 [`MethodHandle`](http://docs.oracle.com/javase/8/docs/api/java/lang/invoke/MethodHandle.html)s.
 
+### I have written my own `@FunctionalInterface`, can I make it work with this library?
+
+Maybe!
+
+A quick reminder: all that matters when it comes to lambdas is that the signature of either your lambda or the method reference matches the one expected by the functional interface as an argument.
+
+For instance, let's take [`PreparedStatement`'s `.execute()`](http://docs.oracle.com/javase/8/docs/api/java/sql/PreparedStatement.html#execute--); its signature is:
+
+```java
+boolean execute()
+    throws SQLException;
+```
+
+Now, forget about the name; the signature tells us that:
+
+* the return value is a `boolean`;
+* its argument is the `PreparedStatement` itself (see [here](http://stackoverflow.com/questions/27632564/lambda-matches-signature-of-a-functionalinterface-yet-does-not-how-do-you-ex) as to why this is the case);
+* it throws an `SQLException`.
+
+Except for the throws part, then, it matches a `Predicate<PreparedStatement>`... But with the throws clause, it happens to match a `ThrowingPredicate<PreparedStatement>`!
+
+Therefore you _can_ use it in a `Stream<PreparedStatement>`:
+
+```java
+final Stream<PreparedStatement> stream = ...;
+stream.findFirst(Predicates.rethrow(PreparedStatement::execute)).get();
+```
+
 ### I miss [this or that interface] which is implemented in the JDK; won't you implement it?
 
 The primary objective of this package was to implement all [functional interfaces](http://docs.oracle.com/javase/8/docs/api/java/lang/FunctionalInterface.html) used in streams; either regular streams, but also their specialized primitive versions (`IntStream`, `LongStream` and `DoubleStream`).
