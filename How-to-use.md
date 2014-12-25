@@ -23,3 +23,10 @@ or affect the result to a variable:
 ```java
 final Function<Foo, Bar> f = Functions.rethrow(some::methodref);
 ```
+
+### The effect
+
+When a `Throwable` is thrown by your lambda, its treatment depends on what kind of `Throwable` this is:
+
+* if it is an `Error` or a `RuntimeException`, it is thrown as is, with no modification;
+* otherwise, it is wrapped into a `ThrownByLambdaException`; you can get the original exception by catching this exception (it is unchecked, therefore you have to catch it explicitly) and querying its `.getCause()`.
