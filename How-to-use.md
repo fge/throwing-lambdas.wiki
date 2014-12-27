@@ -21,9 +21,9 @@ For each functional interface `Foo`, a `ThrowingFoo` interface is defined (which
 Use the matching wrapper class to wrap your throwing lambda (method reference, local variable, etc etc). As `ThrowingFoo` extends `Foo`, you can use either as a return type:
 
 ```java
-final ThrowingFunction<Type1, Type2> = Functions.wrap(this::someMethod);
+final ThrowingFunction<Type1, Type2> f = Functions.wrap(this::someMethod);
 // or:
-final Function<Type1, Type2> = Functions.wrap(this::someMethod);
+final Function<Type1, Type2> f = Functions.wrap(this::someMethod);
 ```
 
 The default behavior of a `Throwing` interface is to catch all _checked_ exceptions (unchecked exceptions and `Error`s are thrown as is) and wrap them into a `ThrownByLambdaException`.
