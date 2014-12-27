@@ -27,3 +27,12 @@ final ThrowingFunction<Foo, Bar> f = Functions.wrap(some::methodref);
 // later on...
 final Bar result = f.orReturn(someDefaultBar).apply(someFoo);
 ```
+
+Note that each interface `ThrowingFoo` matching an interface `Foo` extends that interface; you can therefore use them anywhere where `Foo` would normally be used.
+
+Of course, you are not limited to method references, you can use lambdas that you write yourself as well:
+
+```java
+final ThrowingPredicate<Foo> predicate 
+    = someFoo -> { /* code returning a boolean here which may throw */};
+```
