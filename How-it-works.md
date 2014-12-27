@@ -70,13 +70,6 @@ The wrapper methods are defined in a utility class and simply wraps a `ThrowingF
 `Function`, this is defined in class `Functions`:
 
 ```java
-// Old
-public static <T, R> Function<T, R> rethrow(final ThrowingFunction<T, R> f)
-{
-    return f;
-}
-
-// New
 public static <T, R> ThrowingFunction<T, R> wrap(final ThrowingFunction<T, R> f)
 {
     return f;
