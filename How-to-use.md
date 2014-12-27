@@ -69,7 +69,8 @@ someStream.map(Functions.wrap(some::methodref).orThrow(MyException.class))
 If you already have a `ThrowingFoo` defined as a variable you can use that as well:
 
 ```java
-final UnaryOperator<Path> realPath = Operators.wrap(Path::toRealPath);
+final ThrowingUnaryOperator<Path> realPath 
+    = Operators.wrap(Path::toRealPath);
 
 Files.list(someDir).map(f.orReturnSelf()).forEach(System.out::println);
 ```
