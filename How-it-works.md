@@ -62,7 +62,7 @@ As you can see, all `RuntimeException`s and `Error`s are left _untouched_. Any o
 * if you chain with `.orThrow(SomeException.class)` then this exception (which must also be unchecked) is thrown instead, and the cause is also set as the `Throwable` thrown by the lambda;
 * if you chain with `.orReturn(someValue)` then this value is returned instead.
 
-All functional interfaces extended this way have `.orThrow()`; as to other chaining methods, they depend on the return types of their interface (`Consumer`s have `.orDoNothing()` for instance, and `Operator`s have `.orReturnSelf()`).
+All functional interfaces extended this way have `.orThrow()`; as to other chaining methods, they depend on the return types of their interface (`Consumer`s have `.orDoNothing()` for instance, and `Operator`s have `.orReturnSelf()` in addition to `.orReturn()`).
 
 ### The wrappers
 
