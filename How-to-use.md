@@ -72,7 +72,7 @@ If you already have a `ThrowingFoo` defined as a variable you can use that as we
 final ThrowingUnaryOperator<Path> realPath 
     = Operators.wrap(Path::toRealPath);
 
-Files.list(someDir).map(f.orReturnSelf()).forEach(System.out::println);
+Files.list(someDir).map(realPath.orReturnSelf()).forEach(System.out::println);
 ```
 
 ### Other usages
