@@ -1,37 +1,7 @@
-## Introduction
+## Chaining with other `Throwing*` instances
 
-These are more things which this package may do in the future; the names are not decided yet, however.
+Several interfaces have utility methods to chain themselves; for instance, `Function` has `.compose()` etc.
 
-## Rethrow your own exceptions
+While these methods _are_ usable with all `Throwing*` interfaces, some of them may be overriden; or even some of them added.
 
-For instance:
 
-```java
-someStream.map(rethrow(myThrowingLambda).as(SomeException.class))
-```
-
-The constraint would be that `SomeException`:
-
-* has to extend `RuntimeException`;
-* must have a constructor taking a `Throwable` as an argument.
-
-## Default value if the lambda throws
-
-For instance:
-
-```java
-someStream.map(tryAnd(myThrowingLambda).orReturn(someDefaultValue))
-```
-
-## Or a unification of both of the above?
-
-For instance:
-
-```java
-// default return
-someStream.map(tryAnd(myThrowingLambda).orReturn(someDefaultValue));
-// meh, too bad for you
-someStream.map(tryAnd(myThrowingLambda).orThrow(SomeException.class));
-```
-
-Of course, the constraint on `SomeException` would be the same as the above.
