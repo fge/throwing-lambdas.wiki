@@ -1,13 +1,9 @@
-## Chaining with other `Throwing*` instances
+### `ThrowingStream`?
 
-Several interfaces have utility methods to chain themselves; for instance, `Function` has `.compose()` etc.
+Use case: `.map()` with a throwing lambda; discard all values for which the `ThrowingFunction` fails.
 
-While these methods _are_ usable with all `Throwing*` interfaces, some of them may be overriden; or even some of them added.
+### Move logic out of the interfaces?
 
-## ... Or non throwing instances, for that matter
+There are a lot of default methods on the interfaces; maybe too many of them.
 
-For instance, `Functions.wrap(Path::toRealPath).or(Path::toAbsolutePath)`.
-
-## Others...
-
-You are welcome to submit ideas by [opening an issue](https://github.com/fge/throwing-lambdas/issues)!
+Try and move some logic out of them into classes? But then you wouldn't be able to chain from the interfaces themselves anymore; right now you can.
