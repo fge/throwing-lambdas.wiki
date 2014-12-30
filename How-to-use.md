@@ -1,5 +1,14 @@
 ## The basics
 
+### Short recall: a lambda can be...
+
+Several things:
+
+* a hand written lambda: `(list, of, arguments) -> { /* code of the lambda here }`;
+* a method reference (and there are a lot of possibilities; see [here](http://stackoverflow.com/a/22663410/1093528));
+* an instance of a class implementing the expected functional interface;
+* etc etc.
+
 ### The interfaces
 
 When you declare a `ThrowingFoo` version of an interface `Foo` as in:
@@ -50,7 +59,7 @@ You can customize the behavior of an interface in three ways, all of them provid
 
 * throw a different exception than the default: [`.orThrow()`](http://fge.github.io/throwing-lambdas/com/github/fge/lambdas/ThrowingFunctionalInterface.html#orThrow-java.lang.Class-) (alias: [`.as()`](http://fge.github.io/throwing-lambdas/com/github/fge/lambdas/ThrowingFunctionalInterface.html#as-java.lang.Class-));
 * try with a different, throwable lambda: [`.orTryWith()`](http://fge.github.io/throwing-lambdas/com/github/fge/lambdas/ThrowingFunctionalInterface.html#orTryWith-T-);
-* fallback to a non throwable lambda of the same version: [`fallbackTo()`](http://fge.github.io/throwing-lambdas/com/github/fge/lambdas/ThrowingFunctionalInterface.html#fallbackTo-N-).
+* fallback to a non throwable lambda of the same version: [`.fallbackTo()`](http://fge.github.io/throwing-lambdas/com/github/fge/lambdas/ThrowingFunctionalInterface.html#fallbackTo-N-).
 
 Apart from `.orTryWith()`, all these methods will "transform" a `ThrowingFoo` into a `Foo`. Using static imports for the wrappers above, this allows you to write, for instance:
 
