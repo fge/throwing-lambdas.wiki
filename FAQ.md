@@ -7,15 +7,14 @@ Because some great candidates for lambdas throw that. One example is all the inv
 
 It's a design choice which at a first glance seems right; after all, unchecked exceptions are meant to signal a severe problem (either programming error or unrecoverable situation).
 
-This _may_ change in the future; it will just depend on whether there is an actual need for it.
+This _may_ change in the future; it is a fact that unfortunately a number of APIs throw unchecked exceptions where a checked exception would have been (in yours truly's opinion, that is) more appropriate.
 
 ### Will I be able to use it with my own methods/interfaces which throw exceptions?
 
 If the _signature_ of your method or interface is compatible with one of the `Throwing*` interfaces defined by this package, then yes. By signature, you should understand:
 
 * the return type (if any; this can be `void`);
-* the number of arguments, and their type;
-* the exception(s) thrown (since `Throwing*` define to throw `Throwable` this is never a problem however).
+* the number of arguments, and their type.
 
 As mentioned in the README, those are all interfaces used in `Stream`s. Which means you have a large choice already.
 
