@@ -27,6 +27,8 @@ public interface ThrowingFunction<T, R>
             throw new ThrownByLambdaException(tooBad);
         }
     }
+
+    // More code...
 }
 ```
 
