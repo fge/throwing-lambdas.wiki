@@ -2,6 +2,10 @@
 
 `ToIntBiFunction`, for instance; there are also a few others.
 
+### Factorize test code
+
+A lot of it is common to all interfaces, try and find a way to factorize it all.
+
 ### `ThrowingStream`?
 
 Use case: `.map()` with a throwing lambda; discard all values for which the `ThrowingFunction` fails.
