@@ -16,7 +16,7 @@ If the _signature_ of your method or interface is compatible with one of the `Th
 * the return type (if any; this can be `void`);
 * the number of arguments, and their type.
 
-As mentioned in the README, those are all interfaces used in `Stream`s. Which means you have a large choice already.
+The type, and number, of exceptions thrown by your method/interface does not matter; since all interfaces throw `Throwable`, "anything goes".
 
 ### Why don't these interfaces implement `Serializable`?
 
