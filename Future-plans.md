@@ -2,6 +2,10 @@
 
 `ToIntBiFunction`, for instance; there are also a few others.
 
+### Reimplement so that `ThrowingFoo` does not `extends Foo` anymore
+
+This project really abuses default methods in a way they were not meant to be.
+
 ### Factorize test code
 
 A lot of it is common to all interfaces, try and find a way to factorize it all.
