@@ -1,17 +1,13 @@
 
 ### Interfaces...
 
-_Credits where they are due: thanks to [Vincentyfication](https://github.com/Vincentyification) for
-the design idea_
-
 For each functional interface `Foo` usable in `Stream`s, this package defines an interface
 `ThrowingFoo`. For instance, here is the base code for the interface `ThrowingFunction`:
 
 ```java
 @FunctionalInterface
 public interface ThrowingFunction<T, R>
-    extends Function<T, R>,
-    ThrowingFunctionalInterface<ThrowingFunction<T, R>, Function<T, R>>
+    extends Function<T, R>
 {
     R doApply(T t)
         throws Throwable;
@@ -23,116 +19,39 @@ public interface ThrowingFunction<T, R>
             return doApply(t);
         } catch (Error | RuntimeException e) {
             throw e;
-        } catch (Throwable tooBad) {
-            throw new ThrownByLambdaException(tooBad);
+        } catch (Throwable throwable) {
+            throw new ThrownByLambdaException(throwable);
         }
     }
-
-    // More code...
 }
 ```
 
 Note that it extends the base interface; any implementation (class, method reference, lambda...) is therefore also usable as the base type.
 
-### `ThrowingFunctionalInterface`
+### `Throwing`, and `Chainer`
 
-All "throwing interfaces" extend this interface, whose code follows; the javadoc should be enough to let you understand what each of these methods do:
+The `Chainer` class is the basic abstract class which is implemented for all throwing functional interfaces; for an interface `Foo`:
 
-```java
-public interface ThrowingFunctionalInterface<T extends N, N>
-{
-    /**
-     * Chain this throwing lambda with another throwing lambda if this one fails
-     *
-     * <p>This means that if this lambda fails with an unchecked exception, the
-     * second one will be tried instead.</p>
-     *
-     * <p>Since this method itself returns a throwing lambda, it means you can
-     * chain more than two lambdas this way: {@code
-     * l1.orTryWith(l2).orTryWith(l3)} etc.</p>
-     *
-     * @param other the other throwing lambda
-     * @return a new throwing lambda
-     */
-    T orTryWith(T other);
+* the chainer implementation is called `FooChainer`,
+* it implements `ThrowingFoo` (therefore `Foo` as well).
 
-    /**
-     * Chain this throwing lambda with a non throwing lambda fallback
-     *
-     * <p>If this throwing lambda fails with a checked exception, the fallback
-     * (which cannot throw checked exceptions) is invoked instead.</p>
-     *
-     * <p>As this method returns a non throwing version, you cannot chain any
-     * behavior afterwards.</p>
-     *
-     * @param fallback the fallback
-     * @return a non throwing lambda
-     */
-    N fallbackTo(N fallback);
-
-    /**
-     * Change the unchecked exception thrown by this throwing lambda
-     *
-     * <p>This allows to change the exception which is thrown if this throwing
-     * lambda throws a checked exception; as for the default behavior, the
-     * exception thrown by the lambda is set as the cause of an instance of this
-     * exception class.</p>
-     *
-     * <p>See {@link ThrowablesFactory} for more details.</p>
-     *
-     * <p>As this method returns a non throwing version, you cannot chain any
-     * behavior afterwards.</p>
-     *
-     * @param exceptionClass the exception class
-     * @param <E> the type of this exception class
-     * @return a non throwing lambda
-     */
-    <E extends RuntimeException> N orThrow(Class<E> exceptionClass);
-
-    /**
-     * Alias to {@link #orThrow(Class)}
-     *
-     * <p>This alias is here purely for convenience. It allows you to write:</p>
-     *
-     * <pre>
-     *     rethrow(something).as(SomeException.class)
-     * </pre>
-     *
-     * @param exceptionClass the exception class
-     * @param <E> the type of this exception class
-     * @return a non throwing lambda
-     *
-     * @see #orThrow(Class)
-     */
-    default <E extends RuntimeException> N as(Class<E> exceptionClass)
-    {
-        return orThrow(exceptionClass);
-    }
-}
-```
-
-### The wrappers
-
-The wrapper methods are defined in a utility class and simply wraps a `ThrowingFoo` into a `Foo`.  For a
-`Function`, this is defined in class `Functions`:
+A sample use would be:
 
 ```java
-public static <T, R> ThrowingFunction<T, R> wrap(final ThrowingFunction<T, R> f)
-{
-    return f;
-}
+// Return a ToLongFunctionChainer<Path>; return a default value if the function fails:
+final ToLongFunction<Path> f = Throwing.toLongFunction(Files::size).orReturn(OL);
 ```
 
-The primary usage of these wrapping methods are in `Stream`s; for instance this:
+A `Chainer` implementation defines three methods:
 
-```java
-// ERROR!
-.map(Path::toRealPath)
-```
+* `orTryWith()`: if the first throwing instance fails, try with another throwing instance; this returns a `Chainer`, therefore you can chain other instances from there;
+* `orThrow()`: throw an exception on failure; you'll have to specify an _unchecked_ exception class which has a constructor accepting a single `Throwable` as an argument;
+* `fallbackTo()`: invoke a non throwing version of the functional interface on failure.
 
-will not work; this, however, does:
+In addition, implementations provide other methods depending on the type of the functional interface implemented. `FunctionChain`, for instance, provides `.orReturn()`; `ConsumerChain` provides `.orDoNothing()`; etc etc.
 
-```java
-// OK, since ThrowingFunction extends Function
-.map(Functions.wrap(Path::toRealPath))
-```
+### Implementing your own
+
+You can implement your own version of a chainer for your own functional interfaces, or interfaces provided by the JDK which are not covered by this package. Recall that a `Chainer` implementation should implement the throwing version of the interface!
+
+In addition, you can extend the `Throwing` class so as to add the matching method to invoke instances of your new `Chainer` implementation.
