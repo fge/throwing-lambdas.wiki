@@ -28,46 +28,32 @@ You can, if you wish to, capture that exception and see the cause of the failure
 
 ### The wrappers
 
-For each major functional interface "category", there is a matching utility class containing wrapping methods:
+For each functional interface covered by this package, there is an equivalent method in the `Throwing` class which will return an instance of a `Chainer`. For instance:
 
-* [`Functions`](http://fge.github.io/throwing-lambdas/com/github/fge/lambdas/functions/Functions.html) for functions, either 1-ary (`Function`, `IntFunction`, `IntToDoubleFunction`...) or 2-ary (`BiFunction`);
-* [`Operators`](http://fge.github.io/throwing-lambdas/com/github/fge/lambdas/functions/operators/Operators.html) for operators, either 1-ary (`UnaryOperator`, `IntUnaryOperator`...) or 2-ary (`BinaryOperator`, `IntBinaryOperator`...);
-* [`Consumers`](http://fge.github.io/throwing-lambdas/com/github/fge/lambdas/consumers/Consumers.html) for consumers, either 1-ary (`Consumer`, `IntConsumer`...) or 2-ary (`BiConsumer`, `ObjIntConsumer`...);
-* [`Comparators`](http://fge.github.io/throwing-lambdas/com/github/fge/lambdas/comparators/Comparators.html) for the single `Comparator`;
-* [`Predicates`](http://fge.github.io/throwing-lambdas/com/github/fge/lambdas/predicates/Predicates.html) for predicates (`Predicate`, `IntPredicate`...);
-* [`Suppliers`](http://fge.github.io/throwing-lambdas/com/github/fge/lambdas/suppliers/Suppliers.html) for suppliers (`Supplier`, `IntSupplier`...).
-
-Those utility classes contain three wrappers for each supported interface; all three do the same thing, they simply have different names for a more natural reading depending on what you do. Those wrappers are:
-
-* `wrap()`,
-* `tryWith()`,
-* `rethrow()`.
-
-In fact, they do nothing but return their arguments, but this makes the interfaces more directly usable in streams:
-
-```java
-// You can also use Functions here; but Path's .toRealPath() is "both" and UnaryOperator<T>
-// extends Function<T, T>
-Files.list(somedir).map(Operators.wrap(Path::toRealPath));
-```
+* `Throwing.function(...)`;
+* `Throwing.intConsumer(...)`;
+* `Throwing.longBinaryOperator(...)`;
+* etc etc.
 
 ## Customizing the behavior
 
 ### Customization common to all interfaces
 
-You can customize the behavior of an interface in three ways, all of them provided by [`ThrowingFunctionalInterface`](http://fge.github.io/throwing-lambdas/com/github/fge/lambdas/ThrowingFunctionalInterface.html), which all interfaces implement:
+You can customize the behavior of an interface in three ways:
 
-* throw a different exception than the default: [`.orThrow()`](http://fge.github.io/throwing-lambdas/com/github/fge/lambdas/ThrowingFunctionalInterface.html#orThrow-java.lang.Class-) (alias: [`.as()`](http://fge.github.io/throwing-lambdas/com/github/fge/lambdas/ThrowingFunctionalInterface.html#as-java.lang.Class-));
-* try with a different, throwable lambda: [`.orTryWith()`](http://fge.github.io/throwing-lambdas/com/github/fge/lambdas/ThrowingFunctionalInterface.html#orTryWith-T-);
-* fallback to a non throwable lambda of the same version: [`.fallbackTo()`](http://fge.github.io/throwing-lambdas/com/github/fge/lambdas/ThrowingFunctionalInterface.html#fallbackTo-N-).
+* throw a different exception than the default: `.orThrow()`;
+* try with a different, throwable lambda: `.orTryWith()`;
+* fallback to a non throwable lambda of the same version: `.fallbackTo()`.
 
-Apart from `.orTryWith()`, all these methods will "transform" a `ThrowingFoo` into a `Foo`. Using static imports for the wrappers above, this allows you to write, for instance:
+Note: `.orTryWith()` is chainable, which means you can try with other throwing lambdas etc etc.
+
+Examples:
 
 ```java
-rethrow(my::method).as(MyException.class);
-wrap(my -> { lambda(); here(); }).fallbackTo(nonThrowing -> { lambda(); here(); });
-tryWith(first::lambda).orTrywith(other::lambda).fallbackTo(last::resort);
-tryWith(first::lambda).orTryWith(other::lambda).orThrow(MyException.class);
+Throwing.biFunction(my::method).orThrow(MyException.class);
+Throwing.consumer(my -> { lambda(); here(); }).fallbackTo(nonThrowing -> { lambda(); here(); });
+Throwing.intSupplier(first::lambda).orTrywith(other::lambda).fallbackTo(last::resort);
+Throwing.doubleBinaryOperator(first::lambda).orTryWith(other::lambda).orThrow(MyException.class);
 ```
 
 ### Specific customizations
@@ -79,9 +65,11 @@ Depending on the type of throwing interface you have, you also have specific cus
 * `UnaryOperator`s: `.orReturnSelf()`;
 * `BinaryOperator`s: `.orReturnLeft()`, `.orReturnRight()`.
  
-Taking the example of `Path::toRealPath` again, here is how you would tell, in a stream, to return the argument itself if the method fails with an exception:
+Taking the example of `Path::toRealPath`, here is how you would tell, in a stream, to return the argument itself if the method fails with an exception:
 
 ```java
+// Due to a limit in type inference, you have to declare this:
+final FunctionChainer<Path, Path> chainer = Throwing.unaryOperator(Path::toRealPath);
 // It is important to use Operators and not Functions here!
-Files.list(someDir).map(Operators.tryWith(Path::toRealPath).orReturnSelf())
+Files.list(someDir).map(chainer.orReturnSelf())
 ```
