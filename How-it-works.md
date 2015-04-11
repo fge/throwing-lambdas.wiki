@@ -46,7 +46,8 @@ A `Chainer` implementation defines three methods:
 
 * `orTryWith()`: if the first throwing instance fails, try with another throwing instance; this returns a `Chainer`, therefore you can chain other instances from there;
 * `orThrow()`: throw an exception on failure; you'll have to specify an _unchecked_ exception class which has a constructor accepting a single `Throwable` as an argument;
-* `fallbackTo()`: invoke a non throwing version of the functional interface on failure.
+* `fallbackTo()`: invoke a non throwing version of the functional interface on failure;
+* `sneakyThrow()`: uses the same trick as lombok's `@SneakyThrows` annotation to rethrow the exception thrown as is, even if checked.
 
 In addition, implementations provide other methods depending on the type of the functional interface implemented. `FunctionChain`, for instance, provides `.orReturn()`; `ConsumerChain` provides `.orDoNothing()`; etc etc.
 
